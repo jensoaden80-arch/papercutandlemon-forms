@@ -1,0 +1,985 @@
+{
+  "catalogVersion": 1,
+  "status": "proposed-content-not-integrated",
+  "createdAt": "2026-12-02",
+  "notes": [
+    "Original draft question wording; reviewed against public form-use and questionnaire-design guidance.",
+    "Categories are a product proposal, not a measured ranking of customer demand.",
+    "Templates and groups must be cloned with fresh instance IDs before insertion.",
+    "Setup notes and proposed submit labels need builder support; the existing renderer uses a fixed submit label.",
+    "Group copies are independent; no live update propagation into existing forms."
+  ],
+  "categories": [
+    {
+      "id": "enquiries",
+      "label": "Enquiries & leads",
+      "purpose": "Collect information for a business to follow up."
+    },
+    {
+      "id": "research",
+      "label": "Research & discovery",
+      "purpose": "Understand experiences, problems and reactions to an idea."
+    },
+    {
+      "id": "feedback",
+      "label": "Feedback & evaluation",
+      "purpose": "Learn what worked and what needs to improve."
+    },
+    {
+      "id": "registrations",
+      "label": "Registrations & sign-ups",
+      "purpose": "Collect participation or interest details."
+    },
+    {
+      "id": "applications",
+      "label": "Applications & hiring",
+      "purpose": "Gather information for a human review."
+    },
+    {
+      "id": "intake",
+      "label": "Client intake & onboarding",
+      "purpose": "Gather the details needed before work starts."
+    },
+    {
+      "id": "operations",
+      "label": "Requests & operations",
+      "purpose": "Collect issues or requests consistently."
+    },
+    {
+      "id": "requests",
+      "label": "Orders & booking requests",
+      "purpose": "Collect requests for a business to confirm."
+    }
+  ],
+  "templates": [
+    {
+      "id": "contact-enquiry",
+      "category": "enquiries",
+      "title": "Contact enquiry",
+      "purpose": "Give the business enough information to respond.",
+      "setupNotes": [
+        "Explain how enquiries will be used and who will respond.",
+        "Add a response-time statement only if the business can meet it."
+      ],
+      "proposedSubmitLabel": "Send enquiry",
+      "requiredCapabilities": [
+        "email",
+        "text",
+        "textarea"
+      ],
+      "definition": {
+        "title": "Contact enquiry",
+        "businessName": "",
+        "description": "Tell us what you would like to discuss.",
+        "accent": "#9B3C24",
+        "confirmation": "Thank you. Your response has been received.",
+        "questions": [
+          {
+            "id": "contact_name",
+            "type": "text",
+            "label": "Your name",
+            "required": false,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "contact_email",
+            "type": "email",
+            "label": "Email address",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "contact_message",
+            "type": "textarea",
+            "label": "What would you like to discuss?",
+            "required": true,
+            "help": "",
+            "options": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "quote-request",
+      "category": "enquiries",
+      "title": "Quote request",
+      "purpose": "Collect enough context to prepare a quote manually.",
+      "setupNotes": [
+        "Replace the example service choices with actual offerings.",
+        "No price is calculated or agreed by this form."
+      ],
+      "proposedSubmitLabel": "Request a quote",
+      "requiredCapabilities": [
+        "date",
+        "email",
+        "single",
+        "text",
+        "textarea"
+      ],
+      "definition": {
+        "title": "Quote request",
+        "businessName": "",
+        "description": "Describe the work you have in mind. This is a request for a quote.",
+        "accent": "#9B3C24",
+        "confirmation": "Thank you. Your response has been received.",
+        "questions": [
+          {
+            "id": "quote_email",
+            "type": "email",
+            "label": "Email address",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "quote_service",
+            "type": "single",
+            "label": "Which service are you interested in?",
+            "required": true,
+            "help": "",
+            "options": [
+              "Design",
+              "Development",
+              "Other"
+            ]
+          },
+          {
+            "id": "quote_goal",
+            "type": "textarea",
+            "label": "What would you like help with?",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "quote_deadline",
+            "type": "date",
+            "label": "Do you have a target date?",
+            "required": false,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "quote_budget",
+            "type": "text",
+            "label": "Budget or budget range, if known",
+            "required": false,
+            "help": "Include the currency.",
+            "options": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "customer-discovery",
+      "category": "research",
+      "title": "Customer discovery",
+      "purpose": "Understand a recent experience and the current workaround.",
+      "setupNotes": [
+        "Specify the topic and intended participants in the introduction.",
+        "Pilot the questions with intended respondents.",
+        "No identity questions are included; do not claim anonymity without reviewing actual collection and logging."
+      ],
+      "proposedSubmitLabel": "Send response",
+      "requiredCapabilities": [
+        "text",
+        "textarea"
+      ],
+      "definition": {
+        "title": "Customer discovery",
+        "businessName": "",
+        "description": "We would like to understand your experience. Please describe what actually happened.",
+        "accent": "#9B3C24",
+        "confirmation": "Thank you. Your response has been received.",
+        "questions": [
+          {
+            "id": "discovery_task",
+            "type": "text",
+            "label": "What task were you trying to complete?",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "discovery_recent",
+            "type": "textarea",
+            "label": "Think about the most recent time you did this. What happened?",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "discovery_approach",
+            "type": "textarea",
+            "label": "How do you handle this today?",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "discovery_difficulty",
+            "type": "textarea",
+            "label": "What, if anything, was difficult?",
+            "required": false,
+            "help": "",
+            "options": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "concept-feedback",
+      "category": "research",
+      "title": "Concept feedback",
+      "purpose": "Understand how people interpret and react to a proposed idea.",
+      "setupNotes": [
+        "Replace the introduction before distributing the form.",
+        "Specify the intended audience and avoid promotional claims.",
+        "Responses are input for a decision, not proof of demand or willingness to pay."
+      ],
+      "proposedSubmitLabel": "Send response",
+      "requiredCapabilities": [
+        "textarea"
+      ],
+      "definition": {
+        "title": "Concept feedback",
+        "businessName": "",
+        "description": "Before sharing: replace this introduction with a short, neutral description of the idea.",
+        "accent": "#9B3C24",
+        "confirmation": "Thank you. Your response has been received.",
+        "questions": [
+          {
+            "id": "concept_interpretation",
+            "type": "textarea",
+            "label": "In your own words, what do you think this idea offers?",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "concept_use",
+            "type": "textarea",
+            "label": "In what situation, if any, would you use it?",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "concept_alternative",
+            "type": "textarea",
+            "label": "What would you use instead?",
+            "required": false,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "concept_concern",
+            "type": "textarea",
+            "label": "What questions or concerns do you have?",
+            "required": false,
+            "help": "",
+            "options": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "customer-feedback",
+      "category": "feedback",
+      "title": "Customer feedback",
+      "purpose": "Collect a satisfaction answer and reasons for improvement.",
+      "setupNotes": [
+        "State the specific product, service or interaction being evaluated.",
+        "The satisfaction choice is a regular question; no score or benchmark is calculated."
+      ],
+      "proposedSubmitLabel": "Send response",
+      "requiredCapabilities": [
+        "single",
+        "textarea"
+      ],
+      "definition": {
+        "title": "Customer feedback",
+        "businessName": "",
+        "description": "Tell us about your experience.",
+        "accent": "#9B3C24",
+        "confirmation": "Thank you. Your response has been received.",
+        "questions": [
+          {
+            "id": "feedback_satisfaction",
+            "type": "single",
+            "label": "Overall, how satisfied were you with your experience?",
+            "required": true,
+            "help": "",
+            "options": [
+              "Very dissatisfied",
+              "Somewhat dissatisfied",
+              "Neither satisfied nor dissatisfied",
+              "Somewhat satisfied",
+              "Very satisfied"
+            ]
+          },
+          {
+            "id": "feedback_worked",
+            "type": "textarea",
+            "label": "What worked well?",
+            "required": false,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "feedback_improve",
+            "type": "textarea",
+            "label": "What could be improved?",
+            "required": false,
+            "help": "",
+            "options": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "event-feedback",
+      "category": "feedback",
+      "title": "Event feedback",
+      "purpose": "Learn which parts of an event were useful.",
+      "setupNotes": [
+        "Add the event name and date to the introduction.",
+        "Use a separate form for event registration."
+      ],
+      "proposedSubmitLabel": "Send response",
+      "requiredCapabilities": [
+        "single",
+        "textarea"
+      ],
+      "definition": {
+        "title": "Event feedback",
+        "businessName": "",
+        "description": "Share your thoughts about the event.",
+        "accent": "#9B3C24",
+        "confirmation": "Thank you. Your response has been received.",
+        "questions": [
+          {
+            "id": "event_satisfaction",
+            "type": "single",
+            "label": "Overall, how satisfied were you with the event?",
+            "required": true,
+            "help": "",
+            "options": [
+              "Very dissatisfied",
+              "Somewhat dissatisfied",
+              "Neither satisfied nor dissatisfied",
+              "Somewhat satisfied",
+              "Very satisfied"
+            ]
+          },
+          {
+            "id": "event_useful",
+            "type": "textarea",
+            "label": "Which part, if any, was most useful to you?",
+            "required": false,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "event_change",
+            "type": "textarea",
+            "label": "What would you change for a future event?",
+            "required": false,
+            "help": "",
+            "options": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "event-registration",
+      "category": "registrations",
+      "title": "Event registration",
+      "purpose": "Collect contact details and session preferences.",
+      "setupNotes": [
+        "Set the event name, dates and confirmation process.",
+        "Replace session choices, or remove the question if there is only one session.",
+        "Registration does not enforce capacity, issue tickets or collect payment."
+      ],
+      "proposedSubmitLabel": "Send registration",
+      "requiredCapabilities": [
+        "email",
+        "single",
+        "text"
+      ],
+      "definition": {
+        "title": "Event registration",
+        "businessName": "",
+        "description": "Leave your details to register your interest in the event.",
+        "accent": "#9B3C24",
+        "confirmation": "Your registration request has been received. Please follow the event organiser’s confirmation instructions.",
+        "questions": [
+          {
+            "id": "registration_name",
+            "type": "text",
+            "label": "Your name",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "registration_email",
+            "type": "email",
+            "label": "Email address",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "registration_session",
+            "type": "single",
+            "label": "Which session would you prefer?",
+            "required": false,
+            "help": "",
+            "options": [
+              "Session 1",
+              "Session 2",
+              "No preference"
+            ]
+          },
+          {
+            "id": "registration_organisation",
+            "type": "text",
+            "label": "Organisation",
+            "required": false,
+            "help": "",
+            "options": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "product-waitlist",
+      "category": "registrations",
+      "title": "Product waitlist",
+      "purpose": "Collect requests to hear when a product becomes available.",
+      "setupNotes": [
+        "Describe the product and what updates people should expect.",
+        "Do not treat this as permission for unrelated marketing.",
+        "Choose and configure an actual follow-up process before inviting sign-ups."
+      ],
+      "proposedSubmitLabel": "Join the waitlist",
+      "requiredCapabilities": [
+        "email",
+        "textarea"
+      ],
+      "definition": {
+        "title": "Product waitlist",
+        "businessName": "",
+        "description": "Leave your email if you would like an update about this product’s availability.",
+        "accent": "#9B3C24",
+        "confirmation": "Your interest has been recorded. Thank you.",
+        "questions": [
+          {
+            "id": "waitlist_email",
+            "type": "email",
+            "label": "Email address",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "waitlist_interest",
+            "type": "textarea",
+            "label": "What would you hope to use it for?",
+            "required": false,
+            "help": "",
+            "options": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "job-application",
+      "category": "applications",
+      "title": "Simple job application",
+      "purpose": "Collect information for a human reviewer.",
+      "setupNotes": [
+        "Replace the introduction with the actual role and application process.",
+        "Remove the role field if the form is for one position.",
+        "No CV upload or automated screening is included.",
+        "Decide how application data will be accessed, retained and removed."
+      ],
+      "proposedSubmitLabel": "Send application",
+      "requiredCapabilities": [
+        "email",
+        "text",
+        "textarea"
+      ],
+      "definition": {
+        "title": "Simple job application",
+        "businessName": "",
+        "description": "Tell us about your interest in the role.",
+        "accent": "#9B3C24",
+        "confirmation": "Thank you. Your response has been received.",
+        "questions": [
+          {
+            "id": "application_name",
+            "type": "text",
+            "label": "Your name",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "application_email",
+            "type": "email",
+            "label": "Email address",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "application_role",
+            "type": "text",
+            "label": "Which role are you applying for?",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "application_experience",
+            "type": "textarea",
+            "label": "Describe experience relevant to this role.",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "application_portfolio",
+            "type": "text",
+            "label": "Portfolio or professional profile link",
+            "required": false,
+            "help": "This starter collects the link as text; URL validation is not yet implemented.",
+            "options": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "client-project-brief",
+      "category": "intake",
+      "title": "Client project brief",
+      "purpose": "Gather context before an initial project discussion.",
+      "setupNotes": [
+        "Adjust the questions to the services offered.",
+        "This records a brief; it does not agree to scope, pricing or delivery dates."
+      ],
+      "proposedSubmitLabel": "Send project brief",
+      "requiredCapabilities": [
+        "date",
+        "email",
+        "text",
+        "textarea"
+      ],
+      "definition": {
+        "title": "Client project brief",
+        "businessName": "",
+        "description": "Help us understand the project you would like to discuss.",
+        "accent": "#9B3C24",
+        "confirmation": "Thank you. Your response has been received.",
+        "questions": [
+          {
+            "id": "brief_email",
+            "type": "email",
+            "label": "Contact email",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "brief_organisation",
+            "type": "text",
+            "label": "Business or organisation",
+            "required": false,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "brief_goal",
+            "type": "textarea",
+            "label": "What outcome are you hoping to achieve?",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "brief_deliverables",
+            "type": "textarea",
+            "label": "What work or deliverables do you have in mind?",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "brief_target",
+            "type": "date",
+            "label": "Preferred target date",
+            "required": false,
+            "help": "",
+            "options": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "support-request",
+      "category": "operations",
+      "title": "Support request",
+      "purpose": "Give someone enough context to investigate an issue.",
+      "setupNotes": [
+        "Specify which support requests this form covers.",
+        "Configure who receives and acts on requests.",
+        "No ticket assignment, attachment upload or resolution-time promise is included."
+      ],
+      "proposedSubmitLabel": "Send support request",
+      "requiredCapabilities": [
+        "email",
+        "text",
+        "textarea"
+      ],
+      "definition": {
+        "title": "Support request",
+        "businessName": "",
+        "description": "Tell us what happened so we can look into it.",
+        "accent": "#9B3C24",
+        "confirmation": "Thank you. Your response has been received.",
+        "questions": [
+          {
+            "id": "support_email",
+            "type": "email",
+            "label": "Email address for a reply",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "support_product",
+            "type": "text",
+            "label": "Product or service",
+            "required": false,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "support_goal",
+            "type": "text",
+            "label": "What were you trying to do?",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "support_issue",
+            "type": "textarea",
+            "label": "What happened?",
+            "required": true,
+            "help": "Include any error message. Do not include passwords or private access keys.",
+            "options": []
+          },
+          {
+            "id": "support_page",
+            "type": "text",
+            "label": "Relevant page or reference",
+            "required": false,
+            "help": "",
+            "options": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "booking-request",
+      "category": "requests",
+      "title": "Booking request",
+      "purpose": "Collect a preferred service and date for manual confirmation.",
+      "setupNotes": [
+        "State available services and how bookings are confirmed.",
+        "This does not check available slots, take payment or reserve a time."
+      ],
+      "proposedSubmitLabel": "Request a booking",
+      "requiredCapabilities": [
+        "date",
+        "email",
+        "text",
+        "textarea"
+      ],
+      "definition": {
+        "title": "Booking request",
+        "businessName": "",
+        "description": "Send your preferences. Availability must be confirmed by the business.",
+        "accent": "#9B3C24",
+        "confirmation": "Your booking request has been received. Your booking is not confirmed until the business contacts you.",
+        "questions": [
+          {
+            "id": "booking_name",
+            "type": "text",
+            "label": "Your name",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "booking_email",
+            "type": "email",
+            "label": "Email address",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "booking_service",
+            "type": "text",
+            "label": "Which service would you like to request?",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "booking_date",
+            "type": "date",
+            "label": "Preferred date",
+            "required": true,
+            "help": "",
+            "options": []
+          },
+          {
+            "id": "booking_notes",
+            "type": "textarea",
+            "label": "Anything else we should know?",
+            "required": false,
+            "help": "",
+            "options": []
+          }
+        ]
+      }
+    }
+  ],
+  "reusableGroups": [
+    {
+      "id": "contact-details",
+      "name": "Contact details",
+      "purpose": "A name and an address for a reply.",
+      "questions": [
+        {
+          "id": "contact_name",
+          "type": "text",
+          "label": "Your name",
+          "required": false,
+          "help": "",
+          "options": []
+        },
+        {
+          "id": "contact_email",
+          "type": "email",
+          "label": "Email address",
+          "required": true,
+          "help": "",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "organisation-details",
+      "name": "Organisation details",
+      "purpose": "Context about the organisation, only when needed.",
+      "questions": [
+        {
+          "id": "organisation_name",
+          "type": "text",
+          "label": "Business or organisation",
+          "required": false,
+          "help": "",
+          "options": []
+        },
+        {
+          "id": "organisation_role",
+          "type": "text",
+          "label": "Your role",
+          "required": false,
+          "help": "",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "project-details",
+      "name": "Project details",
+      "purpose": "A goal, a brief and a preferred date.",
+      "questions": [
+        {
+          "id": "project_goal",
+          "type": "textarea",
+          "label": "What would you like to achieve?",
+          "required": true,
+          "help": "",
+          "options": []
+        },
+        {
+          "id": "project_work",
+          "type": "textarea",
+          "label": "What work do you have in mind?",
+          "required": true,
+          "help": "",
+          "options": []
+        },
+        {
+          "id": "project_date",
+          "type": "date",
+          "label": "Preferred target date",
+          "required": false,
+          "help": "",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "experience-feedback",
+      "name": "Experience feedback",
+      "purpose": "A labelled satisfaction choice and an explanation.",
+      "questions": [
+        {
+          "id": "experience_rating",
+          "type": "single",
+          "label": "How satisfied were you with the experience?",
+          "required": true,
+          "help": "",
+          "options": [
+            "Very dissatisfied",
+            "Somewhat dissatisfied",
+            "Neither satisfied nor dissatisfied",
+            "Somewhat satisfied",
+            "Very satisfied"
+          ]
+        },
+        {
+          "id": "experience_reason",
+          "type": "textarea",
+          "label": "What influenced your answer?",
+          "required": false,
+          "help": "",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "service-preferences",
+      "name": "Service preferences",
+      "purpose": "A reusable choice list with an additional-details field.",
+      "questions": [
+        {
+          "id": "service_choices",
+          "type": "multiple",
+          "label": "Which services interest you?",
+          "required": false,
+          "help": "",
+          "options": [
+            "Design",
+            "Development",
+            "Support"
+          ]
+        },
+        {
+          "id": "service_details",
+          "type": "textarea",
+          "label": "Any additional details?",
+          "required": false,
+          "help": "",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "requested-date",
+      "name": "Requested date",
+      "purpose": "A preferred date, without a reservation promise.",
+      "questions": [
+        {
+          "id": "requested_date",
+          "type": "date",
+          "label": "Preferred date",
+          "required": true,
+          "help": "",
+          "options": []
+        },
+        {
+          "id": "date_notes",
+          "type": "text",
+          "label": "Any flexibility or timing notes?",
+          "required": false,
+          "help": "",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "issue-context",
+      "name": "Issue context",
+      "purpose": "The intended action and the actual result.",
+      "questions": [
+        {
+          "id": "issue_goal",
+          "type": "text",
+          "label": "What were you trying to do?",
+          "required": true,
+          "help": "",
+          "options": []
+        },
+        {
+          "id": "issue_actual",
+          "type": "textarea",
+          "label": "What happened?",
+          "required": true,
+          "help": "",
+          "options": []
+        },
+        {
+          "id": "issue_reference",
+          "type": "text",
+          "label": "Relevant page or reference",
+          "required": false,
+          "help": "",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "recent-experience",
+      "name": "Recent experience",
+      "purpose": "A neutral research prompt about actual behaviour.",
+      "questions": [
+        {
+          "id": "research_recent",
+          "type": "textarea",
+          "label": "Think about the most recent time you did this. What happened?",
+          "required": true,
+          "help": "",
+          "options": []
+        },
+        {
+          "id": "research_current",
+          "type": "textarea",
+          "label": "How do you handle this today?",
+          "required": true,
+          "help": "",
+          "options": []
+        },
+        {
+          "id": "research_difficulty",
+          "type": "textarea",
+          "label": "What, if anything, was difficult?",
+          "required": false,
+          "help": "",
+          "options": []
+        }
+      ]
+    }
+  ]
+}

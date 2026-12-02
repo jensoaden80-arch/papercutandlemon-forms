@@ -1,0 +1,12 @@
+node_modules
+dist
+.data
+.git
+.env*
+review
+release
+firebase-debug.log
+*-debug.log
+connections*.json
+*credentials*.json
+*service-account*.json

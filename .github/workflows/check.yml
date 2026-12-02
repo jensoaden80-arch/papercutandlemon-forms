@@ -1,0 +1,34 @@
+name: Forms checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run check
+      - run: npm run release
+      - name: Build self-hosted container
+        run: docker build -t pcl-forms-check .
+      - name: Start container with disposable test credentials
+        run: >-
+          docker run --detach --name forms-smoke
+          --publish 127.0.0.1:3059:3050
+          --env ADMIN_PASSWORD=disposable-ci-owner-password-only
+          --env SESSION_SECRET=disposable-ci-session-secret-please-never-reuse
+          --env PUBLIC_BASE_URL=http://localhost:3059
+          pcl-forms-check
+      - name: Verify container health
+        run: curl --fail --retry 8 --retry-connrefused --retry-delay 2 http://127.0.0.1:3059/healthz
+      - name: Container diagnostics
+        if: always()
+        run: docker logs forms-smoke

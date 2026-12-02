@@ -1,0 +1,1 @@
+Source preview release. MIT licensed. No secrets, customer data or PapercutandLemon service dependency. Run npm ci, npm run build and npm run setup. See README.md for self-hosting and connector verification limits.

@@ -1,0 +1,16 @@
+services:
+  forms:
+    build: .
+    restart: unless-stopped
+    env_file: .env.selfhost
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3050
+      DATA_PATH: /app/.data/forms.sqlite
+      CONNECTIONS_FILE: /app/.data/connections.json
+    ports:
+      - "127.0.0.1:3051:3050"
+    volumes:
+      - ./.data:/app/.data
+    init: true
+    stop_grace_period: 35s
