@@ -52,7 +52,7 @@ export function makeConnectorRuntime({connections=[],env=process.env,transport=s
       }
       await call('https://api.notion.com/v1/pages',{allowedHosts:['api.notion.com'],headers:{Authorization:`Bearer ${secret(env,c.tokenEnv)}`,'Notion-Version':'2026-12-01'},body:{parent:{type:'data_source_id',data_source_id:c.dataSourceId},properties}});
     }else if(c.type==='airtable'){
-      const fields=Object.fromEntries(Object.entries(c.fieldMap).map(([name,id])=>[name,value(event,id)]));
+      const fields=Object.fromEntries(Object.entries(c.fieldMap).map(([name,id])=>{const raw=value(event,id),question=event.definition.questions.find(q=>q.id===id);return[name,question?.type==='number'&&raw!==''?Number(raw):raw];}));
       await call(`https://api.airtable.com/v0/${c.baseId}/${encodeURIComponent(c.table)}`,{allowedHosts:['api.airtable.com'],headers:{Authorization:`Bearer ${secret(env,c.tokenEnv)}`},body:{records:[{fields}],typecast:false}});
     }else if(c.type==='smtp'){
       const message={from:c.from,to:c.to,subject:`Form response: ${event.definition.title.replace(/[\r\n]/g,' ').slice(0,100)}`,text:summary(c,event),messageId:`<${event.id}.${c.id}@forms.invalid>`};
