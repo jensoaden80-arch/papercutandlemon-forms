@@ -2,7 +2,7 @@
 
 Build a form, make it yours and run it on your own infrastructure. Original code is **MIT licensed**. Self-hosted mode needs no PapercutandLemon account, subscription, licence activation or central connector service.
 
-A private managed pilot is deployed on Appwrite Cloud. See [Appwrite deployment](docs/appwrite-deployment.md) and [launch status](docs/launch-status.md) for verification and operational limits. Self-hosted mode remains independent of that service.
+The first public hosted release is deployed on Appwrite Cloud. See [Appwrite deployment](docs/appwrite-deployment.md) and [launch status](docs/launch-status.md) for verification and operational limits. Self-hosted mode remains independent of that service.
 
 ## Start on your computer
 
@@ -50,7 +50,7 @@ See [connector contract and sources](docs/connectors.md) and [self-hosting instr
 
 ## Ownership and delivery
 
-Your server stores definitions, published versions, answers and delivery jobs in SQLite. Enabled destinations receive the configured data. The code sends no records to a PapercutandLemon-operated server. The local inbox is on your infrastructure; no central managed inbox is required. Trash is recoverable and retains answers indefinitely in this preview. No permanent answer-erasure or automatic retention interface exists yet; set an appropriate retention and backup process before collecting important data.
+Your server stores definitions, published versions, answers and delivery jobs in SQLite. Enabled destinations receive the configured data. The code sends no records to a PapercutandLemon-operated server. The local inbox is on your infrastructure; no central managed inbox is required. Trash is recoverable. Permanent deletion from Trash removes a form and its stored answers through a background worker. Automatic age-based retention and single-answer deletion are not included; choose a suitable retention and backup process for your installation.
 
 A saved response and completed delivery are separate. One stable submission ID is used across delivery attempts. Only definitive rate limiting is automatically retried. Ambiguous timeouts/crashes become **unknown**: check the destination before manually retrying. Arbitrary providers do not guarantee exactly-once writes. Notifications omit answer content unless configured fields are selected.
 
@@ -67,3 +67,7 @@ No uploads, branching, scored quizzes, payments, guaranteed scheduling, arbitrar
 `npm run release` builds an allowlisted source ZIP under release/. It excludes databases, secrets, logs, personal Firebase selection, screenshots and unrelated projects. All needed assets are inside this folder; no sibling design folders are required.
 
 [MIT licence](LICENSE) · [Asset notices](ASSET-NOTICES.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+## Public hosted release
+
+Verified email signup opens a private workspace without an invitation. Hosted use is free within the published limits. Public deployment, abuse controls, background erasure and remaining boundaries are described in [production-v1.md](docs/production-v1.md) and [launch-status.md](docs/launch-status.md). The self-hosted default remains invitation-only for Appwrite cloud mode until an operator deliberately sets `REGISTRATION_MODE=public`.

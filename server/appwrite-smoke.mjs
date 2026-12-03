@@ -5,6 +5,7 @@ import {randomUUID} from 'node:crypto';
 import {Account,Users,TablesDB} from 'node-appwrite';
 import {appwriteClient,createAppwriteStore} from './appwrite-store.mjs';
 import {createService} from './service.mjs';
+import {erasureWorker} from './erasure.mjs';
 import {functionHandler} from './appwrite-function.mjs';
 
 export default async({req,res})=>{
@@ -32,7 +33,7 @@ export default async({req,res})=>{
     await service.trash(owners[0],form.id,edited.revision);await assert.rejects(()=>service.publicForm(form.id),e=>e.status===404);
     const restored=await service.restore(owners[0],form.id);assert.equal(restored.state,'closed');assert.equal((await service.responses(owners[0],form.id)).length,1);
     checks.push('Trash stops collection and restore keeps answers closed');
-    const handle=functionHandler({env:{...process.env,PUBLIC_BASE_URL:req.bodyJson?.baseUrl??'https://papercutandlemon-forms.appwrite.network',ALLOWED_OWNER_EMAILS:emails.join(',')}});
+    const handle=functionHandler({env:{...process.env,PUBLIC_BASE_URL:req.bodyJson?.baseUrl??'https://papercutandlemon-forms.appwrite.network',REGISTRATION_MODE:'public',ALLOWED_OWNER_EMAILS:''}});
     const invoke=(path,{method='GET',body,cookie}={})=>handle({req:{method,path,query:{},headers:{host:'papercutandlemon-forms.appwrite.network',origin:'https://papercutandlemon-forms.appwrite.network','content-type':'application/json','x-appwrite-key':config.key,...(cookie?{cookie}:{})},bodyText:body?JSON.stringify(body):''}});
     const cookies=[];
     // Custom auth tokens are alphanumeric, unlike numeric Email OTP. Exchange
@@ -43,7 +44,8 @@ export default async({req,res})=>{
     assert.equal((await invoke(`/api/forms/${form.id}/responses`,{cookie:cookies[0]})).status,200);
     assert.equal((await invoke(`/api/forms/${form.id}/responses`,{cookie:cookies[1]})).status,404);
     const csv=await invoke(`/api/forms/${form.id}/export.csv`,{cookie:cookies[0]});assert.equal(csv.status,200);assert.ok((await csv.text()).includes('Synthetic qualification'));
-    checks.push('real Appwrite sessions, secure cookies, private API and CSV');
+    checks.push('public-mode outsider sessions, private workspaces, API and CSV');
+    const csrf=await handle({req:{method:'POST',path:'/api/forms',query:{},headers:{'content-type':'application/json','x-appwrite-key':config.key,cookie:cookies[0],origin:'https://untrusted.example'},bodyText:JSON.stringify({template:'blank'})}});assert.equal(csrf.status,403);checks.push('cookie writes reject foreign origins');
     const client=new TablesDB(appwriteClient({...config,key:undefined}));
     await assert.rejects(()=>client.listRows({databaseId:'forms',tableId:'records'}),e=>[401,403,404].includes(e.code));
     checks.push('direct anonymous database reads denied');
@@ -53,7 +55,14 @@ export default async({req,res})=>{
     assert.equal(raced.filter(x=>x.status==='fulfilled').length,1);assert.equal((await capped.get(owners[1],capForm.id)).responseCount,1);
     checks.push('concurrent response limit enforced atomically');
     await service.trash(owners[1],capForm.id,capForm.revision);
-    return res.json({ok:true,checks,fixtureOwnerIds:createdUsers,fixtureFormIds:[form.id,capForm.id]});
-  }catch(error){return res.json({ok:false,checks,error:{name:error.name,code:error.code,type:error.type,message:error.message},fixtureOwnerIds:createdUsers},500);}
+    await service.trash(owners[0],form.id,restored.revision);
+    await assert.rejects(()=>service.erase(owners[1],form.id,'DELETE'),e=>e.status===404);
+    await service.erase(owners[0],form.id,'DELETE');await service.erase(owners[1],capForm.id,'DELETE');
+    const worker=erasureWorker({store});
+    for(const id of [form.id,capForm.id])for(let i=0;i<12&&await store.get('erasures',id);i++)await worker.step(id);
+    for(const id of [form.id,capForm.id]){assert.equal(await store.get('erasures',id),undefined);assert.equal(await store.get('trash',id),undefined);assert.equal((await store.list(`forms/${id}/responses`)).length,0);assert.equal((await store.list('versions',{where:['formId',id]})).length,0);}
+    checks.push('durable erasure removes synthetic answers, versions and Trash on real TablesDB');
+    return Response.json({ok:true,checks,fixtureOwnerIds:createdUsers,fixtureFormIds:[form.id,capForm.id]});
+  }catch(error){return Response.json({ok:false,checks,error:{name:error.name,code:error.code,type:error.type,message:error.message},fixtureOwnerIds:createdUsers},{status:500});}
   finally{for(const userId of createdUsers)try{await users.delete({userId});}catch{}}
 };

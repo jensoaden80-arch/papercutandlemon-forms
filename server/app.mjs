@@ -1,4 +1,5 @@
 import express from 'express';
+import {erasureWorker} from './erasure.mjs';
 import {resolve} from 'node:path';
 import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
@@ -25,7 +26,9 @@ export function configFromEnv(env=process.env,{local=false}={}){
     appwriteConfig={endpoint:url.href,projectId};
   }
   const allowedEmails=(env.ALLOWED_OWNER_EMAILS??'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
-  if(authMode==='appwrite'&&!allowedEmails.length)throw Error('Configure ALLOWED_OWNER_EMAILS before starting the cloud beta.');
+  const registrationMode=env.REGISTRATION_MODE??'invite';
+  if(!['invite','public'].includes(registrationMode))throw Error('REGISTRATION_MODE must be invite or public.');
+  if(authMode==='appwrite'&&registrationMode==='invite'&&!allowedEmails.length)throw Error('Configure ALLOWED_OWNER_EMAILS before starting the cloud beta.');
   const port=Number(env.PORT??3050);let publicBaseUrl=env.PUBLIC_BASE_URL?.replace(/\/$/,'')??(authMode==='local'?`http://127.0.0.1:${port}`:undefined),secureCookies=false;
   if(publicBaseUrl){const url=new URL(publicBaseUrl);if(url.pathname!=='/'||url.search||url.hash||url.username||url.password||!['http:','https:'].includes(url.protocol))throw Error('PUBLIC_BASE_URL must be a plain HTTP/HTTPS origin.');publicBaseUrl=url.origin;secureCookies=url.protocol==='https:';}
   if(authMode==='appwrite'&&(!publicBaseUrl||!secureCookies))throw Error('Appwrite requires an HTTPS PUBLIC_BASE_URL.');
@@ -38,14 +41,14 @@ export function configFromEnv(env=process.env,{local=false}={}){
   const publicOrigins=(env.PUBLIC_FORM_ORIGINS??'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const u=new URL(x);if(!['http:','https:'].includes(u.protocol)||u.origin!==x||u.username||u.password)throw Error('PUBLIC_FORM_ORIGINS must contain exact HTTP/HTTPS origins.');return u.origin;});
   const limit=(name,fallback)=>{const value=Number(env[name]??fallback);if(!Number.isSafeInteger(value)||value<1||value>1000000)throw Error(`Invalid ${name}.`);return value;};
   const limits=authMode==='selfhost'?{forms:limit('MAX_FORMS',1000),published:limit('MAX_PUBLISHED_FORMS',1000),responsesPerForm:limit('MAX_RESPONSES_PER_FORM',10000)}:{forms:20,published:5,responsesPerForm:1000};
-  return{authMode,storeMode,allowedEmails,appwriteConfig,publicBaseUrl,publicOrigins,secureCookies,adminPassword:env.ADMIN_PASSWORD,sessionSecret:env.SESSION_SECRET,connectionsFile:env.CONNECTIONS_FILE,limits,port,host:authMode==='local'?'127.0.0.1':env.HOST??'0.0.0.0',dataPath:env.DATA_PATH??'.data/forms.sqlite'};
+  return{authMode,storeMode,registrationMode,allowedEmails,appwriteConfig,publicBaseUrl,publicOrigins,secureCookies,adminPassword:env.ADMIN_PASSWORD,sessionSecret:env.SESSION_SECRET,connectionsFile:env.CONNECTIONS_FILE,limits,port,host:authMode==='local'?'127.0.0.1':env.HOST??'0.0.0.0',dataPath:env.DATA_PATH??'.data/forms.sqlite'};
 }
 export function createApp({store,config,verifyToken,authResolver,sessions,dist=resolve('dist'),clock,connectorRuntime}){
   const runtime=connectorRuntime??makeConnectorRuntime(),worker=deliveryWorker({store,runtime,clock});
   const limits=config.limits??{forms:20,published:5,responsesPerForm:1000};
   const app=express(),service=createService(store,{clock,runtime,templates:catalogue.templates,maxForms:limits.forms,maxPublished:limits.published,maxResponses:limits.responsesPerForm});app.disable('x-powered-by');
   const passwordAuth=config.authMode==='selfhost'?selfhostAuth(config):null;
-  app.locals.deliveryWorker=worker;
+  app.locals.deliveryWorker=worker;app.locals.erasureWorker=erasureWorker({store,clock});
   app.use((req,res,next)=>{
     res.set({'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Cache-Control':'no-store'});
     if(req.path.startsWith('/api/'))res.set('Content-Security-Policy',"default-src 'none'; frame-ancestors 'none'");
@@ -84,6 +87,11 @@ export function createApp({store,config,verifyToken,authResolver,sessions,dist=r
     next();
   });
   app.use(express.json({limit:'64kb',strict:true}));
+  // Cookies establish identity; every private write also needs our exact origin.
+  app.use('/api/forms',(req,res,next)=>{
+    if((sessions||passwordAuth)&&!['GET','HEAD','OPTIONS'].includes(req.method)&&req.headers.origin!==config.publicBaseUrl)return res.status(403).json({error:{code:'ORIGIN_REJECTED',message:'Open your workspace to make changes.'}});
+    next();
+  });
   const wrap=fn=>(req,res,next)=>Promise.resolve(fn(req,res)).catch(next);
   const authenticate=async(req,res,next)=>{try{
     let identity;
@@ -97,7 +105,7 @@ export function createApp({store,config,verifyToken,authResolver,sessions,dist=r
   const validId=(req,res,next)=>{if(req.params.id&&!/^[a-zA-Z0-9_-]{16,100}$/.test(req.params.id))return res.status(404).json({error:{code:'NOT_FOUND',message:'This form is not available.'}});next();};
   app.get('/healthz',(req,res)=>res.json({ok:true}));
   app.get('/readyz',wrap(async(req,res)=>{await store.list('system',{limit:1});res.json({ok:true});}));
-  app.get('/api/config',(req,res)=>res.json({mode:config.authMode,capabilities:{connectors:runtime.connections.length>0,portableExport:true},limits,publicBaseUrl:config.publicBaseUrl??null}));
+  app.get('/api/config',(req,res)=>res.json({mode:config.authMode,registration:config.registrationMode??'invite',capabilities:{connectors:runtime.connections.length>0,portableExport:true},limits,publicBaseUrl:config.publicBaseUrl??null}));
   if(passwordAuth){app.post('/api/session',(req,res,next)=>{try{passwordAuth.login(req,res);}catch(e){next(e);}});app.delete('/api/session',(req,res,next)=>{try{passwordAuth.logout(req,res);}catch(e){next(e);}});}
   if(sessions){
     app.post('/api/session/code',wrap((req,res)=>sessions.start(req,res)));
@@ -114,6 +122,7 @@ export function createApp({store,config,verifyToken,authResolver,sessions,dist=r
   }));
   app.get('/api/forms/:id',authenticate,validId,wrap(async(req,res)=>res.json(await service.get(req.owner,req.params.id))));
   app.post('/api/forms/:id/trash',authenticate,validId,wrap(async(req,res)=>res.json(await service.trash(req.owner,req.params.id,req.body?.revision))));
+  app.post('/api/forms/:id/erase',authenticate,validId,wrap(async(req,res)=>res.status(202).json(await service.erase(req.owner,req.params.id,req.body?.confirmation))));
   app.post('/api/forms/:id/restore',authenticate,validId,wrap(async(req,res)=>res.json(await service.restore(req.owner,req.params.id))));
   app.put('/api/forms/:id',authenticate,validId,wrap(async(req,res)=>res.json(await service.save(req.owner,req.params.id,req.body??{}))));
   app.post('/api/forms/:id/publish',authenticate,validId,wrap(async(req,res)=>res.json(await service.publish(req.owner,req.params.id,req.body?.revision))));
@@ -134,6 +143,8 @@ export function createApp({store,config,verifyToken,authResolver,sessions,dist=r
   app.get('/api/public/forms/:id',validId,wrap(async(req,res)=>res.json(await service.publicForm(req.params.id))));
   app.post('/api/public/forms/:id/responses',validId,wrap(async(req,res)=>res.status(201).json(await service.submit(req.params.id,req.body??{}))));
   app.use('/api',(req,res)=>res.status(404).json({error:{code:'NOT_FOUND',message:'This endpoint is not available.'}}));
+  app.get('/privacy',(req,res)=>res.sendFile(resolve(dist,'privacy.html')));
+  app.get('/usage',(req,res)=>res.sendFile(resolve(dist,'usage.html')));
   app.use('/docs',express.static(resolve(import.meta.dirname,'../docs'),{dotfiles:'deny'}));
   app.use(express.static(dist,{index:false,etag:true,maxAge:0,setHeaders(res,path){if(/\.(?:js|css|woff2|svg)$/.test(path))res.set('Cache-Control','public, max-age=300');}}));
   app.get(/^\/f\/[a-zA-Z0-9_-]+\/?$/,(req,res)=>res.sendFile(resolve(dist,'public.html')));

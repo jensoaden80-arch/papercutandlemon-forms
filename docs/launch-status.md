@@ -1,38 +1,30 @@
 # Launch status — 3 December 2026
 
-The private Forms pilot is deployed at https://papercutandlemon-forms.appwrite.network/app on Appwrite Cloud, Singapore. Google Cloud and Firebase are no longer required. The founder purchased the Start plan. Its activation and included production services were verified on 3 December 2026.
+PapercutandLemon Forms public v1 is being released at https://papercutandlemon-forms.appwrite.network/app on Appwrite Cloud, Singapore. The Start plan is active ($10/month). No Firebase or GCP is needed. Customer use is free within the explicit limits; no customer billing is implemented.
 
-The founder reports that they tested the pilot and it is running well. This is user-reported acceptance of the pilot, separate from the automated verification below. The connected project now has two application users. The paid-plan infrastructure setup below is complete. Customer onboarding, deletion/retention, privacy information and wider capacity/acceptance checks remain outstanding.
+## Release verification
 
-## Verified
+50 local automated checks pass on Node 22. They cover seven question types, 100 separate business libraries, ownership, draft snapshots, concurrent retries and quotas, CSV safety, secure sessions, explicit public signup, persistent email limits, cross-origin write rejection, Trash/restore and permanent deletion of 1,000 synthetic responses across restarts. A failed deletion batch rolls back both its answer deletes and checkpoint; concurrent workers finish safely.
 
-- 45 local automated checks pass on Node 22, including ownership, validation, draft snapshots, submission retries, response caps, exports, Trash/restore, secure cookie settings, sign-in limits and byte-exact font delivery.
-- Eight qualification checks passed against real Appwrite TablesDB and provider sessions: create/publish; concurrent duplicate requests produce one answer; two synthetic businesses stay isolated; private edits preserve the published snapshot; Trash stops collection and restore keeps answers closed; real sessions protect the private API and CSV; anonymous database reads fail; concurrent submissions cannot exceed a response cap.
-- The cloud race test caught and corrected a real adapter issue: commutative guard increments did not prevent conflicting counter updates. Guards now use replacement writes before business reads. This was retested on the provider.
-- Source archives exclude local answers and secrets. Original local SQLite data remains on this computer and was not migrated into a founder account.
+Cloud qualification uses disposable provider users and uniquely identified synthetic forms. It checks actual TablesDB transactions, public-mode provider sessions for addresses outside the old invitation list, separate private inboxes/CSV, anonymous database denial, write-origin checks and complete synthetic form erasure. These tests never delete existing founder/customer records. A synthetic provider session is not a deliverability test to a new mailbox; the founder previously tested the actual email-code pilot successfully.
 
-## Pilot behavior
+## Public behavior
 
-Owners sign in with an email code, build from a blank form or one of twelve templates, edit seven supported question types, reorder questions, customize branding, publish, share a URL or iframe, and read/export answers privately. Published questions are separate from drafts. Trash is recoverable. Respondents need no login.
+Users enter an email, receive a provider sign-in code and verify it to open their own private workspace. There is no invitation-list requirement in public mode. They can start blank or choose one of 12 templates, use seven question types, reorder questions, change branding, preview, publish and share a URL or iframe. Answers stay in the owner’s private inbox and can be exported to CSV. Respondents need no login.
 
-The pilot invitation list contains the two founder addresses supplied during setup. A private owner library is not a multi-staff team. The operating caps are 20 forms, 5 published forms, 1,000 answers per form and 40 questions; they are not paid plans.
+Limits: 20 active forms, 5 published at once, 40 questions, 1,000 responses per form, 100 retained forms including Trash. Rate limits include 20 accepted responses per form per minute. Sign-in dispatch has per-email and shared budgets; the included firewall adds per-IP request limits. These are operational limits, not paid plans or capacity guarantees.
 
-## Paid production services verified
+Trash can be restored. A typed DELETE confirmation queues permanent removal of the form, versions, responses and delivery metadata. The private scheduled worker processes small transactional batches and continues after browser closure. Daily rolling backups retain copies for 7 days; exports and external copies are outside our deletion control. Automatic age-based retention, single-answer deletion and self-service account deletion are not included; privacy/account requests go to jenso@17humans.com. Public privacy and usage pages explain these boundaries.
 
-- Start plan active, base price $10/month. The existing $10 add-on budget cap was preserved, not raised. That cap excludes the recurring plan price and taxes; third-party services are separate.
-- Daily backup policy enabled for TablesDB and function configuration/deployments, retained seven days. Schedule: 00:00 UTC / 05:30 India time. The provider's listed resources do not include application Auth users; do not describe this as an independently verified full account-recovery backup.
-- Initial on-demand backup completed. Restored into a separate database; all 47 application records and 55 transaction guards matched exactly. Table permissions, disabled client access, columns and indexes were preserved. The live database was never overwritten. The temporary recovery copy was removed after verification; the backup remains.
-- Five-minute HTTPS/runtime/database readiness check enabled using an included synthetic check. Observed HTTP 200 and provider result `ok`. Future outage/recovery notifications target only the existing Appwrite account owner.
-- Live `/readyz` remained healthy throughout. No application code or existing customer records changed during setup.
+## Operational safeguards
 
-## Still required before wider customer launch
+- Start $10/month is active. The existing $10 add-on budget was preserved, not raised; it excludes the base subscription and taxes.
+- Daily database/function backup policy: seven-day retention, 00:00 UTC / 05:30 India. A real recovery drill matched 47 records and 55 guards, schema, indexes and permissions in a separate temporary database. The live database was never overwritten. Auth users are outside this tested backup scope.
+- Five-minute runtime/database readiness check at /readyz is enabled, with notifications to the existing owner.
+- The public function retains only row read/write and session-write scopes. The maintenance worker has only row read/write, no public execute permission. Temporary qualification has elevated user-management permissions only while tests run, then is removed.
+- All database tables remain private to server keys. Workspace authorization uses the provider user ID for every private read/write. Published snapshots expose only public questions, not answers or owner identities.
+- Source/deployment archives exclude environment files, customer records and secrets. Local SQLite records have not been migrated or removed.
 
-1. Customer invitation/onboarding beyond the two configured founder addresses.
-2. Permanent deletion/retention controls and customer-facing privacy/operating information. Trash currently retains answers indefinitely.
-3. Representative customer acceptance and measured capacity checks before opening unrestricted registration or making capacity claims.
+## Limits of this release
 
-## Features not enabled in the hosted pilot
-
-Inbox and CSV work without any connector. Per-customer Google Sheets, Notion and other OAuth connections, payment collection, uploads, conditional branching, team roles and subscriptions are not implemented. Self-hosted connector adapters and technical guides remain available separately; they are not live customer integrations. A website-file export still needs a running submission server and explicit external-origin configuration.
-
-The correct current description is a deployed, tested private pilot with listed operational gaps. It is not full Typeform/Tally parity or an always-on production guarantee.
+Hosted Sheets/Notion OAuth, payment collection, uploads, branching, scoring, custom domains, staff roles and subscriptions are not implemented. Self-hosted adapters/guides are separate, and website export needs a running backend. The source stays MIT licensed. This first public release has no uptime SLA, regulatory certification or high-volume capacity claim. Keep exports for business-critical responses.

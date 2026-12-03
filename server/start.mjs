@@ -8,5 +8,5 @@ const store=await createSQLiteStore(resolve(config.dataPath));
 const connections=await loadConnections(config.connectionsFile);
 const app=createApp({store,config,connectorRuntime:makeConnectorRuntime({connections})});
 const server=app.listen(config.port,config.host,()=>console.log(`Forms ${config.authMode}: ${config.publicBaseUrl??`http://${config.host}:${config.port}`}`));
-const timer=setInterval(()=>app.locals.deliveryWorker.tick().catch(()=>console.error('delivery_worker_failed')),5000);timer.unref();
+const timer=setInterval(()=>Promise.all([app.locals.deliveryWorker.tick(),app.locals.erasureWorker.tick()]).catch(()=>console.error('delivery_worker_failed')),5000);timer.unref();
 for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{clearInterval(timer);server.close(async()=>{await store.close();process.exit(0);});});

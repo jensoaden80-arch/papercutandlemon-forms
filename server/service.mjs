@@ -27,12 +27,21 @@ export function createService(store,{clock=()=>new Date(),maxForms=20,maxRespons
         const deleted=await tx.get('trash',id),active=await tx.get('forms',id),workspaceId=hash(owner.uid),workspace=await tx.get('workspaces',workspaceId);
         if(!deleted)return own(active,owner);
         const form=own(deleted,owner),counters=workspace??{formCount:0,publishedCount:0};
+        if(form.state==='purging')throw new AppError(409,'ERASURE_STARTED','Permanent deletion has started. This form cannot be restored.');
         if(active)throw new AppError(409,'RESTORE_CONFLICT','This form already exists. Reload your library.');
         if(counters.formCount>=maxForms)throw new AppError(409,'FORM_LIMIT',`Move another form to Trash before restoring this one. This installation allows ${maxForms} active forms per owner.`);
         const {trashedAt,previousState,...saved}=form;
         const next={...saved,state:form.publishedVersionId?'closed':'draft',revision:form.revision+1,updatedAt:now()};
         tx.set('forms',id,next);tx.delete('trash',id);tx.set('workspaces',workspaceId,{...counters,formCount:counters.formCount+1});
         return next;
+      });
+    },
+    async erase(owner,id,confirmation){
+      if(confirmation!=='DELETE')throw new AppError(422,'CONFIRM_DELETE','Type DELETE to permanently delete this form and its saved responses.');
+      return store.transaction(async tx=>{
+        const form=own(await tx.get('trash',id),owner),job=await tx.get('erasures',id);
+        if(!job){tx.set('trash',id,{...form,state:'purging',updatedAt:now()});tx.set('erasures',id,{id,ownerId:owner.uid,phase:0,createdAt:now(),updatedAt:now()});}
+        return{state:'purging',message:'Permanent deletion is queued. The form cannot be restored.'};
       });
     },
     async create(owner,template,imported){
@@ -43,7 +52,9 @@ export function createService(store,{clock=()=>new Date(),maxForms=20,maxRespons
       const definition=imported||blueprint?{...source,questions:source.questions.map(q=>({...q,id:randomUUID()}))}:source;
       return store.transaction(async tx=>{
         const workspace=await tx.get('workspaces',workspaceId)??{formCount:0,publishedCount:0};
-        if(workspace.formCount>=maxForms)throw new AppError(409,'FORM_LIMIT',`This beta supports up to ${maxForms} forms per owner.`);
+        const retained=await store.list('trash',{where:['ownerId',owner.uid],limit:100});
+        if(retained.length+workspace.formCount>=100)throw new AppError(409,'STORAGE_LIMIT','Your workspace keeps up to 100 forms including Trash. Permanently delete unused forms from Trash to create more.');
+        if(workspace.formCount>=maxForms)throw new AppError(409,'FORM_LIMIT',`This workspace supports up to ${maxForms} forms per owner.`);
         const form={id,ownerId:owner.uid,definition,revision:1,state:'draft',publishedVersionId:null,publishedRevision:null,responseCount:0,connectionIds:[],createdAt,updatedAt:createdAt};
         tx.set('forms',id,form);tx.set('workspaces',workspaceId,{...workspace,formCount:workspace.formCount+1});return form;
       });
@@ -62,7 +73,7 @@ export function createService(store,{clock=()=>new Date(),maxForms=20,maxRespons
         const form=own(await tx.get('forms',id),owner),workspace=await tx.get('workspaces',workspaceId)??{formCount:1,publishedCount:0};
         if(form.revision!==revision)throw new AppError(409,'EDIT_CONFLICT','Save or reload the latest form before publishing.');
         if(form.state==='published'&&form.publishedRevision===form.revision)return form;
-        if(form.state!=='published'&&workspace.publishedCount>=maxPublished)throw new AppError(409,'PUBLISH_LIMIT',`This beta supports ${maxPublished} published forms per owner.`);
+        if(form.state!=='published'&&workspace.publishedCount>=maxPublished)throw new AppError(409,'PUBLISH_LIMIT',`This workspace supports ${maxPublished} published forms per owner.`);
         const definition=normalizeDefinition(form.definition,{publish:true}),versionId=randomUUID();
         tx.set('versions',versionId,{id:versionId,formId:id,definition,createdAt:now()});
         const next={...form,state:'published',publishedVersionId:versionId,publishedRevision:form.revision,updatedAt:now()};
