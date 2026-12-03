@@ -1,6 +1,8 @@
 # Launch status — 3 December 2026
 
-The private Forms pilot is deployed at https://papercutandlemon-forms.appwrite.network/app on Appwrite Cloud, Singapore. Google Cloud and Firebase are no longer required. The account remains on the free plan; no subscription was purchased.
+The private Forms pilot is deployed at https://papercutandlemon-forms.appwrite.network/app on Appwrite Cloud, Singapore. Google Cloud and Firebase are no longer required. The founder purchased the Start plan. Its activation and included production services were verified on 3 December 2026.
+
+The founder reports that they tested the pilot and it is running well. This is user-reported acceptance of the pilot, separate from the automated verification below. The connected project now has two application users. The paid-plan infrastructure setup below is complete. Customer onboarding, deletion/retention, privacy information and wider capacity/acceptance checks remain outstanding.
 
 ## Verified
 
@@ -15,13 +17,19 @@ Owners sign in with an email code, build from a blank form or one of twelve temp
 
 The pilot invitation list contains the two founder addresses supplied during setup. A private owner library is not a multi-staff team. The operating caps are 20 forms, 5 published forms, 1,000 answers per form and 40 questions; they are not paid plans.
 
-## Still required before customer launch
+## Paid production services verified
 
-1. A founder must complete actual email-code delivery and sign-in in a browser. The synthetic session checks do not prove that the founder's mailbox receives the email.
-2. Approve a suitable paid Appwrite plan for continuous availability and applicable backups. The actual free-plan attempt to create a managed HTTP monitor was rejected with `additional_resource_not_allowed`; no monitor was enabled. Pricing/eligibility and backup facilities must be confirmed at checkout.
-3. Configure backups and complete a restore drill into separate resources. No verified backup policy exists yet.
-4. Add a permanent deletion/retention workflow and customer-facing privacy/operating terms. Trash retains answers indefinitely in this pilot.
-5. Test representative nontechnical owners and measure capacity before advertising a broad production service.
+- Start plan active, base price $10/month. The existing $10 add-on budget cap was preserved, not raised. That cap excludes the recurring plan price and taxes; third-party services are separate.
+- Daily backup policy enabled for TablesDB and function configuration/deployments, retained seven days. Schedule: 00:00 UTC / 05:30 India time. The provider's listed resources do not include application Auth users; do not describe this as an independently verified full account-recovery backup.
+- Initial on-demand backup completed. Restored into a separate database; all 47 application records and 55 transaction guards matched exactly. Table permissions, disabled client access, columns and indexes were preserved. The live database was never overwritten. The temporary recovery copy was removed after verification; the backup remains.
+- Five-minute HTTPS/runtime/database readiness check enabled using an included synthetic check. Observed HTTP 200 and provider result `ok`. Future outage/recovery notifications target only the existing Appwrite account owner.
+- Live `/readyz` remained healthy throughout. No application code or existing customer records changed during setup.
+
+## Still required before wider customer launch
+
+1. Customer invitation/onboarding beyond the two configured founder addresses.
+2. Permanent deletion/retention controls and customer-facing privacy/operating information. Trash currently retains answers indefinitely.
+3. Representative customer acceptance and measured capacity checks before opening unrestricted registration or making capacity claims.
 
 ## Features not enabled in the hosted pilot
 
