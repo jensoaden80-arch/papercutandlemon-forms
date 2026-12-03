@@ -7,8 +7,34 @@ const responseBucket=id=>`forms/${id}/responses`;
 export function createService(store,{clock=()=>new Date(),maxForms=20,maxResponses=1000,maxPublished=5,runtime,templates=[]}={}){
   const now=()=>clock().toISOString();
   return{
-    async list(owner){return store.list('forms',{where:['ownerId',owner.uid],orderBy:'updatedAt',limit:100});},
+    async list(owner,{trashed=false}={}){return store.list(trashed?'trash':'forms',{where:['ownerId',owner.uid],orderBy:'updatedAt',limit:100});},
     async get(owner,id){return own(await store.get('forms',id),owner);},
+    async trash(owner,id,revision){
+      return store.transaction(async tx=>{
+        const active=await tx.get('forms',id),existing=await tx.get('trash',id),workspaceId=hash(owner.uid),workspace=await tx.get('workspaces',workspaceId);
+        if(!active)return own(existing,owner);
+        const form=own(active,owner);
+        if(form.revision!==revision)throw new AppError(409,'EDIT_CONFLICT','This form changed in another tab. Reload it before moving it to Trash.');
+        const next={...form,state:'trashed',previousState:form.state,trashedAt:now(),updatedAt:now(),revision:form.revision+1};
+        tx.set('trash',id,next);tx.delete('forms',id);
+        const counters=workspace??{formCount:1,publishedCount:form.state==='published'?1:0};
+        tx.set('workspaces',workspaceId,{...counters,formCount:Math.max(0,counters.formCount-1),publishedCount:Math.max(0,counters.publishedCount-(form.state==='published'?1:0))});
+        return next;
+      });
+    },
+    async restore(owner,id){
+      return store.transaction(async tx=>{
+        const deleted=await tx.get('trash',id),active=await tx.get('forms',id),workspaceId=hash(owner.uid),workspace=await tx.get('workspaces',workspaceId);
+        if(!deleted)return own(active,owner);
+        const form=own(deleted,owner),counters=workspace??{formCount:0,publishedCount:0};
+        if(active)throw new AppError(409,'RESTORE_CONFLICT','This form already exists. Reload your library.');
+        if(counters.formCount>=maxForms)throw new AppError(409,'FORM_LIMIT',`Move another form to Trash before restoring this one. This installation allows ${maxForms} active forms per owner.`);
+        const {trashedAt,previousState,...saved}=form;
+        const next={...saved,state:form.publishedVersionId?'closed':'draft',revision:form.revision+1,updatedAt:now()};
+        tx.set('forms',id,next);tx.delete('trash',id);tx.set('workspaces',workspaceId,{...counters,formCount:counters.formCount+1});
+        return next;
+      });
+    },
     async create(owner,template,imported){
       const id=randomUUID(),createdAt=now(),workspaceId=hash(owner.uid);
       const blueprint=templates.find(t=>t.id===template);
@@ -68,7 +94,7 @@ export function createService(store,{clock=()=>new Date(),maxForms=20,maxRespons
       const requestHash=hash(canonical({versionId:input.versionId,answers:input.answers}));
       const responseId=hash(input.requestId),createdAt=now(),minute=createdAt.slice(0,16),rateId=hash(id);
       return store.transaction(async tx=>{
-        // All reads precede writes, also for Firestore transactions.
+        // Read the related records before staging writes.
         const form=await tx.get('forms',id),existing=await tx.get(responseBucket(id),responseId),version=await tx.get('versions',input.versionId),rate=await tx.get('rates',rateId);
         if(!form)absent();
         if(existing){if(existing.requestHash!==requestHash)throw new AppError(409,'REQUEST_REUSED','This request ID was already used for different answers.');return{receipt:existing.id,confirmation:existing.definition.confirmation};}

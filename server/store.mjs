@@ -26,21 +26,3 @@ export async function createSQLiteStore(filename){
     async close(){await chain;db.close();}
   };
 }
-export async function createFirestoreStore({projectId}={}){
-  const {getApps,initializeApp,applicationDefault}=await import('firebase-admin/app');
-  const {getFirestore}=await import('firebase-admin/firestore');
-  if(!getApps().length)initializeApp({credential:applicationDefault(),...(projectId?{projectId}:{})});
-  const db=getFirestore();
-  const ref=(bucket,id)=>db.collection(bucket).doc(id);
-  return{
-    async get(bucket,id){const snap=await ref(bucket,id).get();return snap.exists?snap.data():undefined;},
-    async list(bucket,{where,orderBy='createdAt',direction='desc',limit=1000}={}){
-      let query=db.collection(bucket);if(where)query=query.where(where[0],'==',where[1]);
-      // Owner-form lists are capped before in-memory sorting; response subcollections use one field index.
-      if(!where)query=query.orderBy(orderBy,direction);
-      const snap=await query.limit(limit).get();return snap.docs.map(d=>d.data()).sort((a,b)=>String(a[orderBy]).localeCompare(String(b[orderBy]))*(direction==='desc'?-1:1));
-    },
-    transaction(fn){return db.runTransaction(async t=>fn({async get(bucket,id){const s=await t.get(ref(bucket,id));return s.exists?s.data():undefined;},set(bucket,id,value){t.set(ref(bucket,id),value);},delete(bucket,id){t.delete(ref(bucket,id));}}));},
-    async close(){await db.terminate();}
-  };
-}

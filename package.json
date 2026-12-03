@@ -1,6 +1,6 @@
 {
   "name": "papercutandlemon-forms",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -16,22 +16,21 @@
     "start": "node server/start.mjs",
     "test": "node --test tests/*.test.mjs",
     "check": "npm run build && npm test",
-    "deploy": "firebase deploy --only hosting,functions,firestore:rules"
+    "deploy": "npm run build && npm run check:deployment && node scripts/package-appwrite.mjs",
+    "check:deployment": "node scripts/check-deployment.mjs"
   },
-  "overrides": {
-    "@grpc/grpc-js": "^1.13.6"
-  },
+  "overrides": {},
   "dependencies": {
     "esbuild": "^0.28.2",
     "express": "^5.3.0",
     "fflate": "^0.8.3",
-    "firebase": "^13.4.0",
-    "firebase-admin": "^14.5.1",
-    "firebase-functions": "^7.4.0",
     "google-auth-library": "^11.3.4",
     "ipaddr.js": "^2.5.0",
+    "node-appwrite": "^32.6.0",
     "nodemailer": "^10.6.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
-  }
+    "react-dom": "^19.3.1",
+    "serverless-http": "^4.0.0"
+  },
+  "main": "index.mjs"
 }

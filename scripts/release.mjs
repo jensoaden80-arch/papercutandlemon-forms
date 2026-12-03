@@ -2,7 +2,7 @@ import {readdir,readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,relative} from 'node:path';
 import {zipSync,strToU8} from 'fflate';
 const root=resolve(import.meta.dirname,'..');
-const roots=['package.json','package-lock.json','LICENSE','README.md','ASSET-NOTICES.md','CONTRIBUTING.md','SECURITY.md','Dockerfile','.dockerignore','.gitignore','.github','compose.yaml','.env.example','src','server','shared','assets','catalog','scripts','tests','docs','examples'];
+const roots=['package.json','package-lock.json','index.mjs','appwrite-schema.json','LICENSE','README.md','ASSET-NOTICES.md','CONTRIBUTING.md','SECURITY.md','Dockerfile','.dockerignore','.gitignore','.github','compose.yaml','.env.example','src','server','shared','assets','catalog','scripts','tests','docs','examples'];
 const files={};
 async function collect(path){const absolute=resolve(root,path);let entries;try{entries=await readdir(absolute,{withFileTypes:true});}catch(error){if(error.code!=='ENOTDIR')throw error;files[`papercutandlemon-forms/${path}`]=await readFile(absolute);return;}
  for(const entry of entries){if(entry.isSymbolicLink())throw Error('Release files must not contain symbolic links.');const name=relative(root,resolve(absolute,entry.name));if(entry.isDirectory())await collect(name);else files[`papercutandlemon-forms/${name}`]=await readFile(resolve(root,name));}}

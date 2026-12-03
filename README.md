@@ -2,6 +2,8 @@
 
 Build a form, make it yours and run it on your own infrastructure. Original code is **MIT licensed**. Self-hosted mode needs no PapercutandLemon account, subscription, licence activation or central connector service.
 
+A private managed pilot is deployed on Appwrite Cloud. See [Appwrite deployment](docs/appwrite-deployment.md) and [launch status](docs/launch-status.md) for verification and operational limits. Self-hosted mode remains independent of that service.
+
 ## Start on your computer
 
 Use Node **22.13+** and npm. From this source folder:
@@ -23,6 +25,7 @@ Open **http://127.0.0.1:3051**. Setup generates an owner password, prints it onc
 - Seven question types, branding, interactive previews, required validation, explicit draft/publish and close/reopen.
 - Desktop drag reordering, move buttons, duplication and reusable question/group copies saved in this browser. Browser-local block libraries are not separately synced/exported; inserted fields are part of a form project.
 - Private response inbox and CSV export.
+- Recoverable Trash from the form library or Share screen. Restored published forms stay closed until reopened; questions and answers are preserved. This is not permanent data erasure.
 - Editable form-project JSON export/import and published website-files ZIP. No responses or credentials are included. The website snapshot still needs its configured submission server online.
 - Connector setup directory, per-form connection selection, synthetic test action and delivery status with explicit review of uncertain outcomes.
 
@@ -41,13 +44,13 @@ Open **http://127.0.0.1:3051**. Setup generates an owner password, prints it onc
 | Make | JSON webhook into a scenario |
 | Zapier | JSON webhook into Catch Hook; eligible paid provider plan required |
 
-Open **Connect** for step-by-step guides, mapping IDs and configuration examples. Settings and credentials live on your submission server, never in public form files. This initial DIY setup involves editing private configuration and environment files; it is not a one-click OAuth installation.
+Open **Connect → Show setup options** for the advanced guides, mapping IDs and configuration examples. Responses are saved automatically without configuring a connection. Settings and credentials live on your submission server, never in public form files. This initial DIY setup involves editing private configuration and environment files; it is not a one-click OAuth installation.
 
 See [connector contract and sources](docs/connectors.md) and [self-hosting instructions](docs/self-hosting.md). This shortlist is curated, not a measured popularity ranking. No real provider credentials are included. Provider plans, quotas, domains and hosting can have costs. There is no PapercutandLemon software or connector charge.
 
 ## Ownership and delivery
 
-Your server stores definitions, published versions, answers and delivery jobs in SQLite. Enabled destinations receive the configured data. The code sends no records to a PapercutandLemon-operated server. The local inbox is on your infrastructure; no central managed inbox is required. No automatic answer-retention/deletion interface exists yet; set an appropriate retention and backup process before collecting important data.
+Your server stores definitions, published versions, answers and delivery jobs in SQLite. Enabled destinations receive the configured data. The code sends no records to a PapercutandLemon-operated server. The local inbox is on your infrastructure; no central managed inbox is required. Trash is recoverable and retains answers indefinitely in this preview. No permanent answer-erasure or automatic retention interface exists yet; set an appropriate retention and backup process before collecting important data.
 
 A saved response and completed delivery are separate. One stable submission ID is used across delivery attempts. Only definitive rate limiting is automatically retried. Ambiguous timeouts/crashes become **unknown**: check the destination before manually retrying. Arbitrary providers do not guarantee exactly-once writes. Notifications omit answer content unless configured fields are selected.
 
@@ -57,7 +60,7 @@ Run `npm run build` and `npm test`. Tests use temporary databases and controlled
 
 Defaults: 40 questions, 64 KB payloads, 20 accepted responses/form/minute and a basic per-process network limiter. Self-hosted defaults are 1,000 forms, 1,000 open forms and 10,000 responses/form; adjust MAX_FORMS, MAX_PUBLISHED_FORMS and MAX_RESPONSES_PER_FORM as server capacity permits. These are operating limits, not paid tiers. Form lists show up to 100 entries and owner delivery views up to 200. Larger installations need pagination work.
 
-No uploads, branching, scored quizzes, payments, guaranteed scheduling, arbitrary executable widgets or team permissions yet. Existing optional Firebase code is not needed for self-hosting.
+No uploads, branching, scored quizzes, payments, guaranteed scheduling, arbitrary executable widgets or team permissions yet. The managed version uses Appwrite; no Firebase or GCP account is required.
 
 ## Source distribution
 

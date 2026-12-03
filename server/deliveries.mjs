@@ -6,7 +6,7 @@ export function deliveryWorker({store,runtime,clock=()=>new Date()}){
   async function tick(){
     if(running)return;running=true;
     try{
-      // A single SQLite installation has one worker. Firestore also uses transactional claims.
+      // A single SQLite installation has one worker. The managed store also uses transactional claims.
       const jobs=[...await store.list('deliveries',{where:['state','pending'],orderBy:'createdAt',direction:'asc',limit:1000}),...await store.list('deliveries',{where:['state','sending'],orderBy:'createdAt',direction:'asc',limit:1000})];
       for(const job of jobs){
         if(job.state==='sending'&&job.leaseUntil<now()){
@@ -14,7 +14,7 @@ export function deliveryWorker({store,runtime,clock=()=>new Date()}){
         }
         if(job.state!=='pending'||job.nextAttemptAt>now())continue;
         const claim=randomUUID();
-        const claimed=await store.transaction(async tx=>{const current=await tx.get('deliveries',job.id);if(!current||current.state!=='pending'||current.nextAttemptAt>now())return null;const next={...current,state:'sending',claim,attempts:current.attempts+1,leaseUntil:new Date(clock().getTime()+120000).toISOString(),updatedAt:now()};tx.set('deliveries',job.id,next);return next;});
+        const claimed=await store.transaction(async tx=>{const current=await tx.get('deliveries',job.id),form=await tx.get('forms',job.formId);if(!current||current.state!=='pending'||current.nextAttemptAt>now())return null;if(!form){tx.set('deliveries',job.id,{...current,state:'needs_attention',message:'The form is in Trash or unavailable. Restore it and review this delivery before retrying.',updatedAt:now()});return null;}const next={...current,state:'sending',claim,attempts:current.attempts+1,leaseUntil:new Date(clock().getTime()+120000).toISOString(),updatedAt:now()};tx.set('deliveries',job.id,next);return next;});
         if(!claimed)continue;
         let state='delivered',message='Destination accepted the request.',nextAttemptAt=now();
         try{

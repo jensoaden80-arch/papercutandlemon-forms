@@ -1,0 +1,109 @@
+{
+  "databaseId": "forms",
+  "tables": [
+    {
+      "tableId": "records",
+      "permissions": [],
+      "rowSecurity": true,
+      "enabled": false,
+      "columns": [
+        {
+          "key": "bucket",
+          "type": "string",
+          "size": 128,
+          "required": true
+        },
+        {
+          "key": "recordKey",
+          "type": "string",
+          "size": 100,
+          "required": true
+        },
+        {
+          "key": "ownerId",
+          "type": "string",
+          "size": 100,
+          "required": true
+        },
+        {
+          "key": "formId",
+          "type": "string",
+          "size": 100,
+          "required": true
+        },
+        {
+          "key": "createdAt",
+          "type": "string",
+          "size": 32,
+          "required": true
+        },
+        {
+          "key": "updatedAt",
+          "type": "string",
+          "size": 32,
+          "required": true
+        },
+        {
+          "key": "body",
+          "type": "mediumtext",
+          "required": true
+        }
+      ],
+      "indexes": [
+        {
+          "key": "bucket_created",
+          "type": "key",
+          "attributes": [
+            "bucket",
+            "createdAt"
+          ],
+          "orders": [
+            "ASC",
+            "DESC"
+          ]
+        },
+        {
+          "key": "bucket_owner_updated",
+          "type": "key",
+          "attributes": [
+            "bucket",
+            "ownerId",
+            "updatedAt"
+          ],
+          "orders": [
+            "ASC",
+            "ASC",
+            "DESC"
+          ]
+        },
+        {
+          "key": "bucket_form_created",
+          "type": "key",
+          "attributes": [
+            "bucket",
+            "formId",
+            "createdAt"
+          ],
+          "orders": [
+            "ASC",
+            "ASC",
+            "DESC"
+          ]
+        }
+      ]
+    },
+    {
+      "tableId": "guards",
+      "permissions": [],
+      "rowSecurity": true,
+      "enabled": false,
+      "columns": [
+        {
+          "key": "revision",
+          "type": "integer",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

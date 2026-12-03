@@ -27,6 +27,21 @@ test('owners cannot list, read, edit, close or export another owner’s form',as
   const {service}=await fixture(t);const f=await published(service);assert.equal((await service.list(bob)).length,0);
   for(const fn of [()=>service.get(bob,f.id),()=>service.save(bob,f.id,{definition:f.definition,revision:f.revision}),()=>service.publish(bob,f.id,f.revision),()=>service.close(bob,f.id),()=>service.responses(bob,f.id),()=>service.exportCSV(bob,f.id)])await assert.rejects(fn,e=>e.status===404);
 });
+test('100 business owners keep separate libraries and response inboxes even with identical questions',async t=>{
+  const {service}=await fixture(t);const records=[];
+  for(let i=0;i<100;i++){
+    const owner={uid:`business-${i}`,email:`owner-${i}@example.com`};
+    const draft=await service.create(owner,'enquiry'),form=await service.publish(owner,draft.id,draft.revision);
+    await service.submit(form.id,submission(form,{your_name:`Business ${i}`,your_email:`respondent-${i}@example.com`,project_brief:'Private enquiry'}));
+    records.push({owner,form});
+  }
+  for(let i=0;i<records.length;i++){
+    const {owner,form}=records[i],other=records[(i+1)%records.length].form;
+    assert.deepEqual((await service.list(owner)).map(f=>f.id),[form.id]);
+    const rows=await service.responses(owner,form.id);assert.equal(rows.length,1);assert.equal(rows[0].formId,form.id);assert.equal(rows[0].answers.your_name,`Business ${i}`);
+    await assert.rejects(()=>service.responses(owner,other.id),e=>e.status===404);
+  }
+});
 test('draft edits do not change the public snapshot; old open forms retain their version',async t=>{
   const {service}=await fixture(t);const f=await published(service);const draft=await service.save(alice,f.id,{definition:{...f.definition,title:'New title'},revision:f.revision});
   assert.equal((await service.publicForm(f.id)).definition.title,'New project enquiry');
@@ -64,6 +79,18 @@ test('HTTP API enforces cloud sign-in, invitation, tenant access, validation and
   const server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));t.after(()=>new Promise(r=>server.close(r)));const base=`http://127.0.0.1:${server.address().port}`;
   const get=(path,token)=>fetch(base+path,{headers:token?{Authorization:`Bearer ${token}`}:{}});
   assert.equal((await get('/api/forms')).status,401);assert.equal((await get('/api/forms','invalid')).status,401);assert.equal((await get('/api/forms','outsider')).status,403);assert.equal((await get(`/api/forms/${f.id}`,'bob')).status,404);assert.equal((await get(`/api/forms/${f.id}/responses`)).status,401);
+  // Knowing a private URL must not bypass ownership, including exports and connector actions.
+  for(const suffix of ['','/responses','/export.csv','/project.json','/website.zip','/deliveries']){
+    assert.equal((await get(`/api/forms/${f.id}${suffix}`,'bob')).status,404,suffix||'private form');
+  }
+  for(const [method,suffix,body]of [
+    ['PUT','',{definition:f.definition,revision:f.revision}],
+    ['POST','/publish',{revision:f.revision}],['POST','/close',{}],
+    ['PUT','/connections',{connectionIds:[]}],
+    ['POST','/connections/foreign-connection/test',{}],
+    ['POST','/deliveries/foreign-job/retry',{}]
+  ])assert.equal((await fetch(base+`/api/forms/${f.id}${suffix}`,{method,headers:{Authorization:'Bearer bob','Content-Type':'application/json'},body:JSON.stringify(body)})).status,404,suffix||'edit form');
+  assert.deepEqual((await(await get('/api/forms','bob')).json()).forms,[]);
   const pub=await get(`/api/public/forms/${f.id}`);assert.equal(pub.status,200);assert.equal((await pub.json()).ownerId,undefined);
   const bad=await fetch(base+`/api/public/forms/${f.id}/responses`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...submission(f),answers:{}})});assert.equal(bad.status,422);
   const huge=await fetch(base+`/api/public/forms/${f.id}/responses`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:'x'.repeat(70000)})});assert.equal(huge.status,413);
